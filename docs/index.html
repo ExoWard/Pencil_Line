@@ -12,18 +12,18 @@
 <body>
 <h1>Pencil Production Line Simulation</h1>
 <p><b>Advanced Programming Project - SRH Fernhochschule, Applied Mechatronics</b><br>
-Student: YOUR NAME (YOUR STUDENT ID)</p>
+Student: Ward Youssef (100008520)</p>
 
 <p>This project simulates an automated pencil production line with five stations: graphite core insertion, wooden body, eraser holder (ferrule) crimping, eraser insertion and a final quality control. The backend is written in Python (Flask). Every pencil is measured at each station; if a value leaves its tolerance band, the pencil is marked defective and the exact reason is logged and shown on the HMI.</p>
 
-<img src="architecture.png" alt="System architecture">
+<img src="hmi.png" alt="HMI in FAULT state with defect reason and event log">
 
 <p>The browser-based HMI has Start, Stop and Reset buttons and shows the machine state (IDLE, RUNNING, STOPPED, FAULT), temperature, parts produced, good and defective counts, the active station and an event log. The machine goes into FAULT on overtemperature (85 °C) or after four defective pencils in a row, and must be reset by the operator.</p>
 
-<p>Temperature, state, produced parts and the quality measurements are written to InfluxDB and visualised in a provisioned Grafana dashboard. Everything runs with one command (<code>docker compose up --build</code>), and the source code is version-controlled on GitHub. AI tools (Claude) were used to help generate the code; prompts and corrections are documented in the report appendix.</p>
+<p>Temperature, state, produced parts and the quality measurements are written to InfluxDB. The machine state, parts produced and good vs defective pencils are visualised in a provisioned Grafana dashboard (the temperature panel still has a query error, see the report). Everything runs with one command (<code>docker compose up --build</code>), and the source code is version-controlled on GitHub. AI tools (Claude) were used to help generate the code; prompts and corrections are documented in the report appendix.</p>
 
-<img src="run_chart.png" alt="Simulated run: temperature and defective parts until overtemperature fault">
+<img src="grafana.png" alt="Grafana dashboard: machine state, parts produced, good vs defective pencils">
 
-<p>Source code: <a href="https://github.com/YOUR-USERNAME/pencil-line">https://github.com/YOUR-USERNAME/pencil-line</a></p>
+<p>Source code: <a href="https://github.com/ExoWard/Pencil_Line">https://github.com/ExoWard/Pencil_Line</a></p>
 </body>
 </html>
