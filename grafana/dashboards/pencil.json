@@ -1,0 +1,37 @@
+{
+  "uid": "pencil-line",
+  "title": "Pencil Production Line",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {"from": "now-15m", "to": "now"},
+  "panels": [
+    {
+      "id": 1, "type": "timeseries", "title": "Temperature (°C)",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "datasource": {"type": "influxdb", "uid": "influxdb-pencil"},
+      "targets": [{"refId": "A", "query": "from(bucket: \"pencil_line\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"machine\" and r._field == \"temperature\")"}]
+    },
+    {
+      "id": 2, "type": "stat", "title": "Machine state (0 idle, 1 running, 2 stopped, 3 fault)",
+      "gridPos": {"h": 8, "w": 6, "x": 12, "y": 0},
+      "datasource": {"type": "influxdb", "uid": "influxdb-pencil"},
+      "targets": [{"refId": "A", "query": "from(bucket: \"pencil_line\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"machine\" and r._field == \"state_code\") |> last()"}],
+      "fieldConfig": {"defaults": {"mappings": [{"type": "value", "options": {
+        "0": {"text": "IDLE", "color": "gray"}, "1": {"text": "RUNNING", "color": "green"},
+        "2": {"text": "STOPPED", "color": "orange"}, "3": {"text": "FAULT", "color": "red"}}}]}}
+    },
+    {
+      "id": 3, "type": "stat", "title": "Parts produced",
+      "gridPos": {"h": 8, "w": 6, "x": 18, "y": 0},
+      "datasource": {"type": "influxdb", "uid": "influxdb-pencil"},
+      "targets": [{"refId": "A", "query": "from(bucket: \"pencil_line\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"machine\" and r._field == \"produced\") |> last()"}]
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "Good vs defective pencils",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 8},
+      "datasource": {"type": "influxdb", "uid": "influxdb-pencil"},
+      "targets": [{"refId": "A", "query": "from(bucket: \"pencil_line\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"machine\" and (r._field == \"good\" or r._field == \"defective\"))"}]
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pencil Line HMI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{font-family:Arial,sans-serif;background:#1b1f24;color:#eee;margin:0;padding:20px}
+  h1{margin-top:0}
+  .row{display:flex;gap:16px;flex-wrap:wrap}
+  .card{background:#262c33;border-radius:8px;padding:16px;min-width:170px;flex:1}
+  .big{font-size:2em;font-weight:bold}
+  button{font-size:1.1em;padding:12px 26px;margin-right:8px;border:0;border-radius:6px;cursor:pointer;color:#fff}
+  #start{background:#2e9e4f}#stop{background:#d98e04}#reset{background:#666}
+  .IDLE{color:#aaa}.RUNNING{color:#3ddc84}.STOPPED{color:#ffb300}.FAULT{color:#ff5252}
+  #error{background:#7a1f1f;padding:12px;border-radius:6px;margin:16px 0;display:none}
+  .stations{display:flex;gap:6px;margin:16px 0}
+  .st{flex:1;padding:12px;text-align:center;background:#333;border-radius:6px;font-size:.9em}
+  .st.active{background:#1565c0}
+  #log{font-family:monospace;font-size:.85em;max-height:240px;overflow:auto;background:#111;padding:10px;border-radius:6px}
+  .bad{color:#ff8a80}
+</style>
+</head>
+<body>
+<h1>Pencil Production Line - HMI</h1>
+<p>
+  <button id="start" onclick="cmd('start')">Start</button>
+  <button id="stop" onclick="cmd('stop')">Stop</button>
+  <button id="reset" onclick="cmd('reset')">Reset</button>
+</p>
+<div id="error"></div>
+<div class="row">
+  <div class="card">State<div class="big" id="state">-</div></div>
+  <div class="card">Temperature<div class="big" id="temp">-</div></div>
+  <div class="card">Produced<div class="big" id="produced">0</div></div>
+  <div class="card">Good<div class="big" id="good" style="color:#3ddc84">0</div></div>
+  <div class="card">Defective<div class="big" id="defective" style="color:#ff5252">0</div></div>
+</div>
+<div class="stations" id="stations"></div>
+<div class="card">Last part: <b id="last">-</b></div>
+<h3>Event log</h3>
+<div id="log"></div>
+<script>
+const STATIONS=["1 Graphite core","2 Body","3 Eraser holder","4 Eraser","5 Quality control"];
+document.getElementById('stations').innerHTML=STATIONS.map(s=>`<div class="st" data-s="${s}">${s}</div>`).join('');
+async function cmd(c){
+  const r=await fetch('/api/'+c,{method:'POST'});
+  if(!r.ok){const j=await r.json();alert(j.message);}
+  refresh();
+}
+async function refresh(){
+  const s=await (await fetch('/api/status')).json();
+  const st=document.getElementById('state');st.textContent=s.state;st.className='big '+s.state;
+  document.getElementById('temp').textContent=s.temperature.toFixed(1)+' °C';
+  for(const k of ['produced','good','defective'])document.getElementById(k).textContent=s[k];
+  const e=document.getElementById('error');
+  e.style.display=s.error?'block':'none';e.textContent='⚠ FAULT: '+s.error;
+  document.querySelectorAll('.st').forEach(d=>d.classList.toggle('active',d.dataset.s===s.station));
+  const lp=s.last_part;
+  document.getElementById('last').innerHTML=lp?`#${lp.id} ${lp.result}`+(lp.reason?` <span class="bad">- ${lp.reason}</span>`:''):'-';
+  document.getElementById('log').innerHTML=s.log.map(l=>`<div class="${l.includes('DEFECTIVE')||l.includes('FAULT')?'bad':''}">${l}</div>`).join('');
+}
+setInterval(refresh,500);refresh();
+</script>
+</body>
+</html>

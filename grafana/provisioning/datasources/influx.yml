@@ -1,0 +1,13 @@
+apiVersion: 1
+datasources:
+  - name: InfluxDB
+    uid: influxdb-pencil
+    type: influxdb
+    access: proxy
+    url: http://influxdb:8086
+    jsonData:
+      version: Flux
+      organization: srh
+      defaultBucket: pencil_line
+    secureJsonData:
+      token: my-super-secret-token
