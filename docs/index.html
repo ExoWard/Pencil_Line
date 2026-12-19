@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pencil Production Line - Advanced Programming Project</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+ body{font-family:Arial,sans-serif;max-width:820px;margin:30px auto;padding:0 16px;line-height:1.5;color:#222}
+ h1{color:#e04a0a} img{max-width:100%;border:1px solid #ddd;margin:10px 0}
+</style>
+</head>
+<body>
+<h1>Pencil Production Line Simulation</h1>
+<p><b>Advanced Programming Project - SRH Fernhochschule, Applied Mechatronics</b><br>
+Student: YOUR NAME (YOUR STUDENT ID)</p>
+
+<p>This project simulates an automated pencil production line with five stations: graphite core insertion, wooden body, eraser holder (ferrule) crimping, eraser insertion and a final quality control. The backend is written in Python (Flask). Every pencil is measured at each station; if a value leaves its tolerance band, the pencil is marked defective and the exact reason is logged and shown on the HMI.</p>
+
+<img src="architecture.png" alt="System architecture">
+
+<p>The browser-based HMI has Start, Stop and Reset buttons and shows the machine state (IDLE, RUNNING, STOPPED, FAULT), temperature, parts produced, good and defective counts, the active station and an event log. The machine goes into FAULT on overtemperature (85 °C) or after four defective pencils in a row, and must be reset by the operator.</p>
+
+<p>Temperature, state, produced parts and the quality measurements are written to InfluxDB and visualised in a provisioned Grafana dashboard. Everything runs with one command (<code>docker compose up --build</code>), and the source code is version-controlled on GitHub. AI tools (Claude) were used to help generate the code; prompts and corrections are documented in the report appendix.</p>
+
+<img src="run_chart.png" alt="Simulated run: temperature and defective parts until overtemperature fault">
+
+<p>Source code: <a href="https://github.com/YOUR-USERNAME/pencil-line">https://github.com/YOUR-USERNAME/pencil-line</a></p>
+</body>
+</html>
